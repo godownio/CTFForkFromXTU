@@ -1,0 +1,45 @@
+PHP代码审计页面 http://challenge.imxbt.cn:32094/index.php 发现线索：从响应页面中提取的关键信息：
+1. 需要满足的条件链：
+   - GET参数begin的值必须为'admin'，但不能包含大小写不敏感的'admin'字符串（通过preg_match('/admin/i',$begin)检查）
+   - POST参数password的值必须等于其自身的MD5哈希值
+   - GET参数a和b必须不相等，但它们的MD5哈希值必须相等（使用==比较）
+   - GET参数c和d必须不相等，但它们的MD5哈希值必须严格相等（使用===比较）
+2. 最终执行点：满足所有条件后，会执行@eval($_POST['cmd'])，可通过POST参数cmd执行任意PHP代码
+3. 服务器信息：PHP/8.4.12
+PHP挑战页面 http://challenge.imxbt.cn:32094 发现线索：页面源代码揭示了获取flag需要满足的条件链：
+1. 必须通过GET方式传入参数`begin`，且其值必须为字符串`admin`，但同时该值不能匹配正则表达式`/admin/i`（即不区分大小写地包含“admin”字符串）。
+2. 必须通过POST方式传入参数`password`，且其值必须等于自身值的MD5哈希。
+3. 必须通过GET方式传入参数`a`和`b`，要求`a`不等于`b`，但`md5(a)`等于`md5(b)`（弱类型比较==）。
+4. 必须通过GET方式传入参数`c`和`d`，要求`c`不等于`d`，但`md5(c)`全等于`md5(d)`（强类型比较===）。
+5. 在满足以上所有条件后，可以通过POST方式传入参数`cmd`，其值将被`eval()`函数执行。
+PHP代码审计页面 http://challenge.imxbt.cn:32094/index.php?begin=0&a=QNKCDZO&b=240610708&c[]=1&d[]=2 发现线索：页面源代码中显示了多个需要满足的条件：
+1. GET参数begin需要等于字符串'admin'，但正则匹配不能包含'admin'（不区分大小写）。
+2. POST参数password的值需要等于其自身的MD5哈希值。
+3. GET参数a和b的值需要不相等，但它们的MD5哈希值需要相等（松散比较==）。
+4. GET参数c和d的值需要不相等，但它们的MD5哈希值需要严格相等（严格比较===）。
+5. 当以上所有条件满足后，会执行eval($_POST['cmd'])。
+当前请求的参数为：
+GET参数：begin=0, a=QNKCDZO, b=240610708, c[]=1, d[]=2。
+POST参数：password=0e830400451993494058024219903391, cmd=echo "test";。
+从响应内容“Excellent!Haha,try again!”可知，第一个条件（begin判断）已通过（输出Excellent!），但第二个条件（password的MD5判断）未通过（输出Haha,try again!）。
+PHP挑战页面 http://challenge.imxbt.cn:32094/index.php?begin=0&a=QNKCDZO&b=240610708&c[]=1&d[]=2 发现线索：页面源代码中显示了多个需要满足的条件：
+1. GET参数begin必须等于字符串'admin'，但不能包含大小写不敏感的'admin'子串（正则匹配检查）
+2. POST参数password必须等于其自身的MD5值
+3. GET参数a和b必须不相等，但它们的MD5值必须相等
+4. GET参数c和d必须不相等，但它们的MD5值必须严格相等（===）
+5. 如果所有条件满足，将执行POST参数cmd中的命令作为PHP代码
+
+当前请求中使用的参数值：
+- GET参数begin=0（应为'admin'但需要绕过正则匹配）
+- GET参数a=QNKCDZO（该字符串的MD5值为0e830400451993494058024219903391）
+- GET参数b=240610708（该字符串的MD5值为0e462097431906509019562988736854）
+- GET参数c[]=1（数组形式）
+- GET参数d[]=2（数组形式）
+- POST参数password=240610708
+- POST参数cmd=echo "test";
+
+从响应内容可以看出，当前请求通过了第一个条件（显示"Excellent!"），但在第二个条件（password验证）失败（显示"Haha,try again!"）。
+PHP代码审计页面 http://challenge.imxbt.cn:32094/index.php?begin=0&a=QNKCDZO&b=240610708&c[]=1&d[]=2 发现线索：当前请求中使用的关键参数值：
+GET参数：begin=0, a=QNKCDZO, b=240610708, c[]=1, d[]=2
+POST参数：password=0e1137126905, cmd=echo "test";
+这些参数值用于通过代码中的各层检查。其中，password值0e1137126905的MD5哈希为0e830400451993494058024219903391，满足弱类型比较相等。a和b是已知的MD5碰撞值。
