@@ -1,10 +1,51 @@
 
+## 快速开始（推荐）
+
+### 1) 安装依赖
+
+```bash
+cd server
+pip install -r requirements.txt
+
+cd ..\\agent
+pip install -r requirements.txt
+```
+
+### 2) 启动服务端（前后端一体）
+
+```bash
+cd ..\\server
+python app.py
+```
+
+浏览器访问：
+
+```text
+http://127.0.0.1:5000/
+```
+
+### 3) 配置并启动 Agent
+
+1. 编辑 [config.py](file:///d:/tools/ctfSolver/agent/config/config.py)，填入可用的 LLM Key（例如 DeepSeek）。
+2. 服务器地址默认是 `http://127.0.0.1:5000`，也可以用环境变量覆盖：
+
+```bash
+set CTFSOLVER_SERVER_URL=http://127.0.0.1:5000
+```
+
+启动：
+
+```bash
+cd ..\\agent
+python flaghunter.py --mode deepseek
+```
+
 ## 技术亮点
 
 ### 🚀 创新架构
 - **多Agent协同工作**：采用explorer、scanner、solutioner、executor、actioner五大核心Agent，各司其职又协同配合
 - **AI驱动决策**：利用大语言模型分析漏洞、生成利用思路和代码
-- **前后端分离**：Flask后端提供API服务，前端界面提供友好的任务管理和监控
+- **前后端一体**：Flask 同时提供 API 服务与前端静态页面（运行 `python app.py` 即可前后端一起启动）
 
 ### ⚡ 核心能力
 - **智能页面探索**：自动爬取和分析目标网站的页面结构、JavaScript文件和API端点
@@ -43,8 +84,11 @@
 │   ├── flaghunter.py   # 主要Flag捕获工具
 │   └── requirements.txt # 依赖包
 ├── server/             # 服务器端
-│   ├── backend/        # Flask后端服务
-│   ├── frontend/       # 前端界面
+│   ├── controllers/    # Flask 路由与业务逻辑
+│   ├── dist/           # 前端打包产物（静态文件）
+│   ├── app.py          # 服务端入口（同时提供 API + 前端）
+│   ├── models.py       # 数据模型
+│   ├── requirements.txt # 依赖包
 │   └── docker-compose.yaml # Docker部署配置
 └── README.md           # 项目说明
 ```
@@ -88,6 +132,9 @@ cd ctfSolver
 
 2. 安装依赖
 ```bash
+cd server
+pip install -r requirements.txt
+
 cd agent
 pip install -r requirements.txt
 ```
@@ -106,13 +153,18 @@ TENCENT_API_KEY = "your-tencent-api-key"
 
 ## 使用方法
 
-### 后端配置
+### 服务端地址配置
 
-编辑`agent/config/config.py`文件，配置后端服务器地址：
+默认情况下，Agent 会连接本地服务端：
 
 ```python
-# 后端服务器配置
-SERVER_URL = "http://backend"  # 后端服务器地址
+SERVER_URL = os.getenv("CTFSOLVER_SERVER_URL", "http://127.0.0.1:5000")
+```
+
+如果服务端不在本机，建议使用环境变量覆盖：
+
+```bash
+set CTFSOLVER_SERVER_URL=http://<server-ip>:5000
 ```
 
 ### 基本使用
@@ -140,9 +192,9 @@ python flaghunter.py
 
 ### 前端界面
 
-启动Agent后，可以访问前端界面进行任务下发：
+服务端启动后，前端界面与 API 共用同一地址：
 ```
-http://frontend
+http://127.0.0.1:5000
 ```
 
 ### 启动日志示例
@@ -201,15 +253,10 @@ cd server
 
 2. 启动Docker容器
 ```bash
-docker-compose up -d
+docker-compose up -d --build
 ```
 
 3. 访问前端界面
-```
-http://localhost:85
-```
-
-4. 后端API地址
 ```
 http://localhost:5000
 ```
