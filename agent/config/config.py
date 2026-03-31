@@ -9,13 +9,13 @@ import random
 API_KEYS = []
 
 DEEPSEEK_API_URL = "https://api.deepseek.com"
-DEEPSEEK_API_KEY = ""
+DEEPSEEK_API_KEY = "your key"
 DEEPSEEK_API_MODEL_ACTION = "deepseek-chat"
 
 TENCENT_API_URL = "https://api.lkeap.cloud.tencent.com/v1"
 TENCENT_API_KEY = ""
 TENCENT_API_MODEL_ACTION = "deepseek-v3.1-terminus"
-TENCENT_API_RANDOM_KEY = random.choice(API_KEYS)
+TENCENT_API_RANDOM_KEY = random.choice(API_KEYS) if API_KEYS else ""
 
 
 SILCON_API_URL = "https://api.siliconflow.cn/v1"
@@ -24,7 +24,7 @@ SILCON_API_MODEL_ACTION = "Pro/deepseek-ai/DeepSeek-V3.1-Terminus"
 
 # API配置
 API_URL = "https://api.deepseek.com"
-API_KEY = ""
+API_KEY = "sk-786271450ade4e31a6ff4639c18ac64b"
 API_MODEL_ACTION = "deepseek-chat"
 
 CONTEST_API_TOKEN = ""
@@ -37,7 +37,7 @@ NAME = "ctfSolver"
 CHALLENGE_CODE = ""
 
 # Server配置
-SERVER_URL = "http://39.98.204.142:5000"  # 后端服务器地址
+SERVER_URL = os.getenv("CTFSOLVER_SERVER_URL", "http://127.0.0.1:5000")
 AGENT_VERSION = "1.0.0"  # Agent版本
 HEARTBEAT_INTERVAL = 30  # 心跳间隔（秒）
 AGENT_CAPABILITIES = ["web_scan", "vuln_detect", "flag_search", "page_explore"]  # Agent能力
@@ -125,7 +125,7 @@ def read_keys():
 
 
 def get_addon(tool):
-    return open(f"{ADDON_PATH}/{tool}.txt").read()
+    return open(f"{ADDON_PATH}/{tool}.txt", encoding='utf-8').read()
 
 
 def get_knowledge(knowledge):
@@ -136,7 +136,7 @@ def get_knowledge(knowledge):
     for filename in os.listdir(knowledge_base_path):
         file_path = os.path.join(knowledge_base_path, filename)
         if os.path.isfile(file_path):
-            with open(file_path, 'r') as f:
+            with open(file_path, 'r', encoding='utf-8') as f:
                 content = f.read()
                 lines = content.split('\n')
                 first_line = lines[0] if lines else ''
@@ -154,7 +154,7 @@ def get_knowledge(knowledge):
 def get_payload(payload_type):
     payload_file = f"{PAYLOAD_PATH}/{payload_type.lower()}.txt"
     if os.path.exists(payload_file):
-        return open(payload_file, "r").read().split("\n")
+        return open(payload_file, "r", encoding='utf-8').read().split("\n")
     return []
 
 

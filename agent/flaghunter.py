@@ -449,9 +449,13 @@ def main(name=None, challenge_code=None, api_token=None, mode=None):
             config.API_KEY = config.SILCON_API_KEY
             config.API_MODEL_ACTION = config.SILCON_API_MODEL_ACTION
         else:
-            config.API_URL = config.TENCENT_API_URL
-            config.API_KEY = config.TENCENT_API_RANDOM_KEY
-            config.API_MODEL_ACTION = config.TENCENT_API_MODEL_ACTION
+            config.API_URL = config.DEEPSEEK_API_URL
+            config.API_KEY = config.DEEPSEEK_API_KEY
+            config.API_MODEL_ACTION = config.DEEPSEEK_API_MODEL_ACTION
+    else:
+        config.API_URL = config.DEEPSEEK_API_URL
+        config.API_KEY = config.DEEPSEEK_API_KEY
+        config.API_MODEL_ACTION = config.DEEPSEEK_API_MODEL_ACTION
 
     """主函数，处理agent注册和心跳"""
     logger.info("ctfSolver启动中...")
