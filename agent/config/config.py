@@ -24,7 +24,7 @@ SILCON_API_MODEL_ACTION = "Pro/deepseek-ai/DeepSeek-V3.1-Terminus"
 
 # API配置
 API_URL = "https://api.deepseek.com"
-API_KEY = "sk-786271450ade4e31a6ff4639c18ac64b"
+API_KEY = "your key"
 API_MODEL_ACTION = "deepseek-chat"
 
 CONTEST_API_TOKEN = ""
